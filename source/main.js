@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import {
   EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, VignetteEffect,
-  ToneMappingEffect, ToneMappingMode, NoiseEffect, BlendFunction, DepthOfFieldEffect,
+  ToneMappingEffect, ToneMappingMode, NoiseEffect, BlendFunction, DepthOfFieldEffect, ChromaticAberrationEffect,
 } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import gsap from 'gsap';
@@ -147,11 +147,12 @@ renderer.setPixelRatio(pixelRatio);
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const SH = IS_MOBILE ? 1024 : 2048;
+const SH = IS_MOBILE ? 1024 : 4096;
 RectAreaLightUniformsLib.init();
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050304);
+scene.fog = new THREE.FogExp2(0x0b0607, 0.011);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.18;
@@ -169,12 +170,14 @@ const dof = new DepthOfFieldEffect(camera, { focusDistance: 12, focusRange: 7, b
 dof.target = new THREE.Vector3(0, 4.25, -9.54); // centro de la pantalla
 const dofPass = new EffectPass(camera, dof); dofPass.enabled = false;
 if (!IS_MOBILE) composer.addPass(dofPass);
-const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.85, luminanceSmoothing: 0.25, intensity: 1.25, radius: 0.75 });
+const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, intensity: 1.1, radius: 0.75 });
 const vignette = new VignetteEffect({ offset: 0.3, darkness: 0.6 });
 const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
 const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
 grain.blendMode.opacity.value = 0.06;
+const chroma = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0009, 0.0006), radialModulation: true, modulationOffset: 0.35 });
 composer.addPass(new EffectPass(camera, bloom, vignette, tone, grain));
+composer.addPass(new EffectPass(camera, chroma));
 composer.addPass(new EffectPass(camera, new SMAAEffect()));
 
 const controls = new OrbitControls(camera, canvas);
@@ -273,9 +276,9 @@ plane(HW * 2, ZB - ZS, M.carpet, V(0, 0, (ZB + ZS) / 2), 0, -Math.PI / 2);
 /* ---------- Pared de la pantalla ---------- */
 plane(HW * 2, H, M.black, V(0, H / 2, ZS));
 // pantalla con enmascarado negro
-const screenCanvas = makeCanvas(1024, 442), sg = screenCanvas.getContext('2d');
-const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace;
-const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, color: new THREE.Color(1, 1, 1), toneMapped: false });
+const SCR_K = IS_MOBILE ? 1.5 : 2, screenCanvas = makeCanvas(1024 * SCR_K, 442 * SCR_K), sg = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
+const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, color: new THREE.Color(1, 1, 1), toneMapped: false, fog: false });
 plane(SCREEN.w, SCREEN.h, screenMat, V(0, SCREEN.y, SCREEN.z));
 box(SCREEN.w + 0.5, 0.25, 0.08, M.black, 0, SCREEN.y + SCREEN.h / 2 + 0.12, ZS + 0.07);
 box(SCREEN.w + 0.5, 0.25, 0.08, M.black, 0, SCREEN.y - SCREEN.h / 2 - 0.12, ZS + 0.07);
@@ -384,18 +387,20 @@ const corridor = new THREE.Group(); scene.add(corridor);
 
 /* ---------- Apliques dorados verticales con baño de luz + parlantes ---------- */
 const washTex = canvasTex(128, 256, (g, w, h) => {
-  const r = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, h / 2);
-  r.addColorStop(0, 'rgba(255,220,170,1)'); r.addColorStop(0.25, 'rgba(255,170,110,.55)'); r.addColorStop(1, 'rgba(255,120,80,0)');
-  g.fillStyle = r; g.save(); g.scale(1, 1); g.fillRect(0, 0, w, h); g.restore();
+  g.save(); g.scale(1, h / w);
+  const r = g.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2);
+  r.addColorStop(0, 'rgba(255,225,180,1)'); r.addColorStop(0.18, 'rgba(255,180,120,.6)'); r.addColorStop(0.55, 'rgba(255,130,85,.16)'); r.addColorStop(1, 'rgba(255,110,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, w, w); g.restore();
 }, true);
 const washMat = new THREE.MeshBasicMaterial({ map: washTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color(1, 0.7, 0.45) });
 const floorAt = (z) => (z < PARAPET_Z ? 0 : rowY(FRONT) + Math.max(0, Math.floor((z - PARAPET_Z) / ROWD)) * STEP);
-const sconces = [];
+const sconces = [], sconceTube = new THREE.CylinderGeometry(0.026, 0.026, 0.54, 16), sconceCap = new THREE.CylinderGeometry(0.04, 0.04, 0.05, 20);
 for (const sx of [-1, 1]) {
   for (let z = ZS + 3.2; z < ZB - 0.8; z += 3.1) {
     const y = floorAt(z) + 2.5, x = sx * (HW - 0.02), rot = -sx * Math.PI / 2;
-    box(0.06, 0.62, 0.12, M.gold, sx * (HW - 0.04), y, z);
-    box(0.02, 0.5, 0.05, M.ledWarm, sx * (HW - 0.08), y, z);
+    box(0.025, 0.66, 0.1, M.gold, sx * (HW - 0.03), y, z);
+    for (const dy of [-0.3, 0.3]) { const cap = new THREE.Mesh(sconceCap, M.gold); cap.position.set(sx * (HW - 0.09), y + dy, z); scene.add(cap); }
+    const tube = new THREE.Mesh(sconceTube, M.ledWarm); tube.position.set(sx * (HW - 0.09), y, z); scene.add(tube);
     sconces.push(plane(1.5, 3.2, washMat, V(x - sx * 0.02, y, z), rot));
   }
   for (let z = ZS + 4; z < ZB - 1; z += 4.4) { const s = box(0.32, 0.5, 0.36, M.speaker, sx * (HW - 0.2), H - 1.3, z); s.rotation.z = sx * 0.12; }
@@ -478,26 +483,26 @@ function extrudeProfile(pts, width, bevel = 0.035) {
   const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]);
   for (const p of pts.slice(1)) { if (p.length === 4) sh.quadraticCurveTo(p[0], p[1], p[2], p[3]); else sh.lineTo(p[0], p[1]); }
   sh.closePath();
-  const d = width - bevel * 2, g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 4, curveSegments: 12 });
+  const d = width - bevel * 2, g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 6, curveSegments: 28 });
   g.rotateY(-Math.PI / 2); g.translate(d / 2, 0, 0); return g;
 }
 // perfil de costado (adelante = +z): respaldo alto con cabecera y lumbar marcados, como las de la foto
 const backrestGeo = extrudeProfile([[-0.3, 0.44], [-0.42, 0.46], [-0.4, 0.98, -0.43, 1.26], [-0.45, 1.44, -0.3, 1.42], [-0.16, 1.4, -0.19, 1.25], [-0.22, 1.12, -0.235, 1.07], [-0.15, 0.82, -0.21, 0.6], [-0.24, 0.5, -0.3, 0.44]], 0.6, 0.045);
 const cushionGeo = extrudeProfile([[-0.22, 0.33], [0.26, 0.33], [0.37, 0.34, 0.35, 0.44], [0.33, 0.52, 0.22, 0.51], [0.0, 0.49, -0.21, 0.48]], 0.56, 0.04);
-const leatherGeo = mergeGeometries([backrestGeo, cushionGeo, new RoundedBoxGeometry(0.52, 0.3, 0.08, 2, 0.035).rotateX(0.15).translate(0, 0.21, 0.37).toNonIndexed()]);
-const baseGeo = new RoundedBoxGeometry(0.5, 0.26, 0.5, 2, 0.03).translate(0, 0.13, -0.04);
+const leatherGeo = toCreasedNormals(mergeGeometries([backrestGeo, cushionGeo, new RoundedBoxGeometry(0.52, 0.3, 0.08, 4, 0.035).rotateX(0.15).translate(0, 0.21, 0.37).toNonIndexed()]), 0.9);
+const baseGeo = new RoundedBoxGeometry(0.5, 0.26, 0.5, 3, 0.03).translate(0, 0.13, -0.04);
 const cupRing = new THREE.LatheGeometry([new THREE.Vector2(0.045, -0.06), new THREE.Vector2(0.055, -0.06), new THREE.Vector2(0.062, 0.0), new THREE.Vector2(0.055, 0.008), new THREE.Vector2(0.048, 0)], 20);
-const armGeo = mergeGeometries([
-  new RoundedBoxGeometry(0.13, 0.62, 0.74, 3, 0.05).translate(0, 0.31, 0.0).toNonIndexed(),
-  new RoundedBoxGeometry(0.15, 0.06, 0.78, 2, 0.03).translate(0, 0.63, 0.01).toNonIndexed(),
+const armGeo = toCreasedNormals(mergeGeometries([
+  new RoundedBoxGeometry(0.13, 0.62, 0.74, 4, 0.05).translate(0, 0.31, 0.0).toNonIndexed(),
+  new RoundedBoxGeometry(0.15, 0.06, 0.78, 4, 0.03).translate(0, 0.63, 0.01).toNonIndexed(),
   cupRing.clone().translate(0, 0.665, 0.3).toNonIndexed(),
-]);
+]), 0.9);
 const seats = [];
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
   const x = (c - (COLS - 1) / 2) * PITCH;
   seats.push({ row: r, col: c, label: LETTERS[r], num: c + 1, pos: V(x, rowY(r), rowZ(r)) });
 }
-const leatherMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.52, normalMap: leatherNormal, normalScale: new THREE.Vector2(0.12, 0.12), clearcoat: 0.3, clearcoatRoughness: 0.32, envMapIntensity: 1 });
+const leatherMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.6, normalMap: leatherNormal, normalScale: new THREE.Vector2(0.12, 0.12), clearcoat: 0.45, clearcoatRoughness: 0.22, envMapIntensity: 0.55 });
 const seatMesh = new THREE.InstancedMesh(leatherGeo, leatherMat, seats.length);
 const baseMesh = new THREE.InstancedMesh(baseGeo, M.frame, seats.length);
 const armMesh = new THREE.InstancedMesh(armGeo, new THREE.MeshPhysicalMaterial({ color: 0x0f0f11, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 }), ROWS * (COLS + 1));
@@ -616,7 +621,7 @@ function drawSpace(g, w, h, t) {
 }
 let showT = -1; // segundos desde que empezó la función (-1 = no hay función)
 function drawScreen(t) {
-  const w = screenCanvas.width, h = screenCanvas.height;
+  const w = 1024, h = 442; sg.setTransform(SCR_K, 0, 0, SCR_K, 0, 0);
   if (showT < 0) drawPreshow(sg, w, h, t);
   else if (showT < 3) drawLeader(sg, w, h, showT);
   else if (showT < 6.4) drawTitle(sg, w, h, (showT - 3) / 3.4);
@@ -869,8 +874,18 @@ function setUI() {
 let toastT;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 
+function nextShow() {
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  const n = CARTELERA.shows.map((s) => ({ ...s, m: +s.h.slice(0, 2) * 60 + +s.h.slice(3) })).find((s) => s.m > mins);
+  const el = $('next'); if (!el) return;
+  if (!n) { el.innerHTML = '<i></i>Funciones de hoy terminadas · consulte la cartelera'; el.classList.add('off'); return; }
+  const d = n.m - mins, falta = d >= 60 ? `${Math.floor(d / 60)} h ${String(d % 60).padStart(2, '0')} min` : `${d} min`;
+  const venta = d > 60 ? ` · venta online hasta las ${String(Math.floor((n.m - 60) / 60)).padStart(2, '0')}:${n.h.slice(3)}` : ' · entradas en boletería';
+  el.classList.remove('off'); el.innerHTML = `<i></i>Próxima función ${n.h} · faltan ${falta}<span class="vt">${venta}</span>`;
+}
 function renderCartelera() {
   $('mTitle').textContent = CARTELERA.title; $('mInfo').textContent = CARTELERA.info;
+  nextShow(); setInterval(nextShow, 30000);
   $('shows').innerHTML = CARTELERA.shows.map((s) => `<a class="slot" href="${TICKETS}" target="_blank" rel="noopener"><b>${s.h}</b><span>${s.l}</span></a>`).join('');
 }
 for (const id of ['bTickets', 'bTickets2', 'bTickets3']) { const a = $(id); a.href = TICKETS; a.target = '_blank'; a.rel = 'noopener'; }
@@ -927,7 +942,7 @@ function frame() {
   dof.bokehScale = 3.2 * fx.dof; dofPass.enabled = fx.dof > 0.01;
   washMat.opacity = 0.25 + 0.75 * fx.dim; M.panel.opacity = 0.15 + 0.85 * fx.dim;
   projBeam.material.uniforms.uStrength.value = 0.035 + 0.22 * fx.beam; projBeam.material.uniforms.uT.value = t;
-  dust.material.uniforms.uA.value = 0.1 + 0.9 * fx.beam; dust.material.uniforms.uT.value = t;
+  dust.material.uniforms.uA.value = fx.beam; dust.material.uniforms.uT.value = t;
   // pantalla animada e iluminación que sale de ella
   screenAcc += dt; if (screenAcc > 1 / 30) { screenAcc = 0; drawScreen(t); }
   sampleAcc += dt; if (sampleAcc > 0.15) { sampleAcc = 0; sampleScreen(); }

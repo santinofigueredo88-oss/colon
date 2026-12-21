@@ -52,6 +52,9 @@
   .chip { display:flex; align-items:center; justify-content:center; gap:7px; padding:13px 12px; border-radius:14px; font-weight:700; font-size:13.5px; background:rgba(255,255,255,.07); border:1px solid transparent; transition:background .25s, border-color .25s, transform .15s; white-space:nowrap; }
   .chip:active, .big:active { transform:scale(.97); }
   #dock .chip { flex:1; } #dock .cta { flex:1 1 100%; }
+  #next { margin-top:8px; display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:650; color:#fff; padding:6px 11px 6px 9px; border-radius:999px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.12); }
+  #next i { width:7px; height:7px; border-radius:50%; background:#36d46a; }
+  #next.off i { background:var(--muted); }
   .chip.on { background:rgba(242,196,109,.14); border-color:rgba(242,196,109,.6); color:var(--gold); }
   .cta { flex:1; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 14px; border-radius:14px; font-weight:800; font-size:14px; background:var(--red); box-shadow:0 10px 24px rgba(0,0,0,.45); transition:transform .15s, background .25s; }
   .cta:hover { background:#f0283a; }
@@ -155,6 +158,7 @@
   .plan canvas { display:block; cursor:pointer; touch-action:manipulation; }
   .plan span { font-size:11px; color:var(--muted); font-weight:600; }
   @media (max-width:560px) {
+    #next .vt { display:none; } #next { margin-top:6px; font-size:11px; }
     #seatUI { flex-direction:column; align-items:stretch; gap:6px; }
     .plan { flex-direction:row; justify-content:center; gap:10px; padding:7px 10px; }
     .plan span { max-width:9ch; font-size:11px; line-height:1.25; }
@@ -186,6 +190,7 @@
     <span class="tag">Hoy en cartelera</span>
     <div id="mTitle"></div>
     <div id="mInfo"></div>
+    <div id="next"></div>
     <div id="shows"></div>
   </div>
 </header>
