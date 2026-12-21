@@ -82,6 +82,12 @@ const Snd = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(g).connect(this.master); s.start(t); s.stop(t + dur);
   },
+  tear() {
+    if (!this.ctx) return; const t = this.ctx.currentTime, s = this.noise(0.45), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    f.type = 'highpass'; f.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t);
+    for (let i = 0; i < 9; i++) { const k = t + i * 0.035 + Math.random() * 0.015; g.gain.exponentialRampToValueAtTime(0.35 + Math.random() * 0.25, k + 0.008); g.gain.exponentialRampToValueAtTime(0.03, k + 0.03); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42); s.connect(f).connect(g).connect(this.master); s.start(t); s.stop(t + 0.45);
+  },
   thump() {
     if (!this.ctx) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.5);
@@ -750,6 +756,7 @@ function intro() {
   const D = REDUCED ? 1 : 10;
   if (camTween) camTween.kill();
   const tl = gsap.timeline({ onComplete: () => { mode = 'overview'; controls.target.copy(OVERVIEW.target); controls.enabled = true; setUI(); revealUI(); setDoor(0); Voz.say('Toque cualquier butaca y le indicaré cómo se ve la pantalla desde ese lugar.', 'tocar', true); } });
+  fx.dim = 0.15; tl.to(fx, { dim: 1, duration: REDUCED ? 0.3 : 3.2, ease: 'power2.inOut', onStart: () => Snd.beep(220, 0.5, 0.05) }, 1.6);
   tl.to(door, { open: 1, duration: 1.5, ease: 'power2.out', onUpdate: () => setDoor(door.open), onStart: () => { Snd.thump(); Snd.whoosh(2); } }, 0.9);
   tl.to(st, {
     t: 1, duration: D, ease: 'power1.inOut',
@@ -978,10 +985,26 @@ const bar = $('lbar'); bar.style.transform = 'scaleX(.6)';
 $('skip').onclick = skipIntro;
 $('bVoice').onclick = () => { const on = Voz.toggle(); $('bVoice').classList.toggle('off', !on); $('bVoice').setAttribute('aria-pressed', String(on)); if (on) Voz.say('Guía de voz activada.', 'voz_on'); };
 for (const id of ['bDato', 'bDato2']) $(id).onclick = () => { Voz.dato(); Snd.tick(); };
+$('tFilm').textContent = CARTELERA.title;
+$('tDate').textContent = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+$('tNum').textContent = 'Nº ' + String(Math.floor(Math.random() * 900000) + 100000);
+// la entrada se inclina siguiendo el mouse (en compu)
+if (!IS_MOBILE && !REDUCED) $('loader').addEventListener('pointermove', (e) => {
+  const tk = $('bEnter'); if (tk.dataset.torn) return; const r = tk.getBoundingClientRect();
+  const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+  gsap.to('.t-main, .t-stub', { rotateY: dx * 14, rotateX: -dy * 12, duration: 0.6, ease: 'power2.out', transformPerspective: 900 });
+});
 $('bEnter').onclick = () => {
+  const tk = $('bEnter'); if (tk.dataset.torn) return; tk.dataset.torn = '1';
   Snd.init(); if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume();
+  Snd.tear(); if (navigator.vibrate) navigator.vibrate([8, 30, 8]);
   Voz.say('Bienvenidos al Cine Teatro Colón de Baradero. A continuación, le mostramos la sala nueva.', 'bienvenida');
-  gsap.to('#loader', { opacity: 0, duration: 0.9, ease: 'power2.inOut', onComplete: () => ($('loader').style.display = 'none') });
-  setTimeout(intro, 250);
+  const tl = gsap.timeline();
+  tl.to('.t-stub', { x: 26, y: 140, rotation: 28, opacity: 0, duration: REDUCED ? 0.2 : 0.9, ease: 'power2.in' }, 0)
+    .to('.t-main', { x: -10, rotation: -3, duration: 0.25, ease: 'power2.out' }, 0)
+    .to('.intro-c > :not(.ticket)', { opacity: 0, y: -12, duration: 0.5, stagger: 0.03, ease: 'power2.in' }, 0.15)
+    .to('.t-main', { y: -40, scale: 0.92, opacity: 0, duration: 0.6, ease: 'power3.in' }, 0.8)
+    .to('#loader', { opacity: 0, duration: 0.8, ease: 'power2.inOut', onComplete: () => ($('loader').style.display = 'none') }, 1.05)
+    .call(intro, null, 0.85);
 };
 window.__demo = { Voz, seats, goToSeat, skipIntro, enter: () => $('bEnter').click(), selectSeat, bestSeat, enterSeatView, exitSeatView, moveSeat, startShow, stopShow, get mode() { return mode; }, ao, camera, controls };

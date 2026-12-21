@@ -138,18 +138,44 @@
   #loader .logo { width:min(76px, 11vh); height:min(76px, 11vh); }
   #loader .k { margin:6px 0 0; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-weight:750; }
   #loader h1 { margin:0; font-size:min(11vw, 8.5vh, 64px); line-height:.92; font-weight:900; letter-spacing:-.045em; text-transform:uppercase; }
+  @media (max-height:760px) { #loader .sub { display:none; } #loader .logo { width:56px; height:56px; } }
   #loader .sub { margin:0; color:var(--muted); font-size:15px; max-width:34ch; }
   .lb { height:2px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; margin-top:6px; transition:opacity .4s; }
   #lbar { height:100%; background:var(--red); transform-origin:left; transform:scaleX(.08); transition:transform .5s; }
-  #bEnter { margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 22px; border-radius:18px; background:var(--red); font-size:17px; font-weight:850; letter-spacing:-.01em;
-    opacity:.35; pointer-events:none; transform:translateY(6px); transition:opacity .5s, transform .5s var(--ease), background .25s; }
-  #bEnter .ic { width:22px; height:22px; transition:transform .3s var(--ease); }
-  #bEnter:hover { background:#f0283a; } #bEnter:hover .ic { transform:translateX(4px); } #bEnter:active { transform:scale(.98); }
-  #loader.ready #bEnter { opacity:1; pointer-events:auto; transform:none; } #loader.ready .lb { opacity:0; }
+  #loader.ready .lb { opacity:0; }
+  .ticket { --tw:min(100%, 440px); position:relative; width:var(--tw); display:flex; margin-top:6px; text-align:left; color:#1a1212; perspective:900px;
+    opacity:.0; transform:translateY(24px) rotate(-2deg); transition:opacity .7s, transform .9s var(--ease); pointer-events:none; filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+  #loader.ready .ticket { opacity:1; transform:rotate(-2deg); pointer-events:auto; }
+  .t-main, .t-stub { position:relative; background:#f3e9d8; display:flex; flex-direction:column; }
+  .t-main { flex:1; padding:16px 18px 14px; gap:8px; border-radius:12px 0 0 12px; overflow:hidden;
+    -webkit-mask:radial-gradient(circle 9px at 100% 0, #0000 98%, #000) top right/100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) bottom right/100% 51% no-repeat;
+    mask:radial-gradient(circle 9px at 100% 0, #0000 98%, #000) top right/100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) bottom right/100% 51% no-repeat; }
+  .t-main::before { content:""; position:absolute; inset:6px; border:1.5px solid rgba(225,29,46,.5); border-radius:8px; pointer-events:none; }
+  .t-stub { width:78px; padding:14px 10px; align-items:center; justify-content:center; gap:10px; border-radius:0 12px 12px 0; background-image:linear-gradient(90deg, transparent 0 0); 
+    -webkit-mask:radial-gradient(circle 9px at 0 0, #0000 98%, #000) top left/100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 98%, #000) bottom left/100% 51% no-repeat;
+    mask:radial-gradient(circle 9px at 0 0, #0000 98%, #000) top left/100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 98%, #000) bottom left/100% 51% no-repeat; }
+  .t-stub::before { content:""; position:absolute; left:0; top:12px; bottom:12px; border-left:2px dashed rgba(26,18,18,.35); }
+  .t-top { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:11px; letter-spacing:.14em; }
+  .t-top b { font-weight:900; color:var(--red); } .t-top em { font-style:normal; font-weight:800; padding:3px 7px; border-radius:4px; background:#1a1212; color:#f3e9d8; }
+  .t-film { font-size:clamp(22px, 6vw, 30px); font-weight:900; line-height:1; letter-spacing:-.03em; text-transform:uppercase; }
+  .t-row { display:flex; gap:16px; font-size:13px; font-weight:750; } .t-row small { display:block; font-size:11px; font-weight:650; letter-spacing:.1em; text-transform:uppercase; color:rgba(26,18,18,.62); }
+  .t-row i { font-style:normal; }
+  .t-cta { margin-top:4px; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:var(--red); }
+  .t-cta .ic { width:18px; height:18px; }
+  .t-num { writing-mode:vertical-rl; transform:rotate(180deg); font-size:13px; font-weight:800; letter-spacing:.12em; font-variant-numeric:tabular-nums; }
+  .t-adm { writing-mode:vertical-rl; transform:rotate(180deg); font-size:11px; font-weight:800; letter-spacing:.14em; color:var(--red); }
+  .shine { position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%); transform:translateX(-120%); pointer-events:none; }
+  #loader.ready .shine { animation:shine 2.4s .9s ease-in-out 1 both; }
+  @keyframes shine { 0%, 30% { transform:translateX(-120%); } 100% { transform:translateX(120%); } }
+  .ticket:hover { transform:rotate(-1deg) translateY(-3px); } .ticket:active { transform:rotate(-1deg) scale(.985); }
+  .ticket:focus-visible { outline:2px solid #fff; outline-offset:6px; border-radius:14px; }
+  @media (prefers-reduced-motion:reduce) { #loader.ready .shine { animation:none; } }
   #loader .snd { margin:0; font-size:12px; color:var(--faint); text-align:center; }
   #loader .intro-c > * { animation:rise .9s var(--ease) both; } #loader .intro-c > :nth-child(2) { animation-delay:.08s; } #loader .intro-c > :nth-child(3) { animation-delay:.16s; } #loader .intro-c > :nth-child(4) { animation-delay:.24s; }
   @keyframes rise { from { opacity:0; transform:translateY(16px); } }
-  @media (min-width:900px) { #loader { align-items:center; padding-left:8vw; } .intro-c { margin:0; } }
+  @media (min-width:900px) { #loader { align-items:center; padding:0 7vw; }
+    .intro-c { margin:0 auto; max-width:1100px; display:grid; grid-template-columns:1fr minmax(380px, 440px); column-gap:6vw; row-gap:14px; align-items:start; }
+    .intro-c > * { grid-column:1; } .intro-c > .ticket { grid-column:2; grid-row:1 / span 6; align-self:center; } .intro-c > .snd { grid-column:2; } }
   #skip { position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 9vh); z-index:6; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:750; opacity:0; pointer-events:none; transition:opacity .5s; }
   #skip.show { opacity:1; pointer-events:auto; }
 
@@ -158,6 +184,7 @@
   .plan canvas { display:block; cursor:pointer; touch-action:manipulation; }
   .plan span { font-size:11px; color:var(--muted); font-weight:600; }
   @media (max-width:560px) {
+    .t-top { letter-spacing:.06em; white-space:nowrap; } .t-top em { padding:3px 6px; } .t-cta { font-size:12px; } .t-main { padding:14px 14px 12px; } .t-stub { width:64px; }
     #next .vt { display:none; } #next { margin-top:6px; font-size:11px; }
     #seatUI { flex-direction:column; align-items:stretch; gap:6px; }
     .plan { flex-direction:row; justify-content:center; gap:10px; padding:7px 10px; }
@@ -259,7 +286,16 @@
     <h1>Bienvenidos<br>a la sala<br>nueva.</h1>
     <p class="sub">Recorra la sala en 3D, elija una butaca y vea la pantalla desde ese lugar.</p>
     <div class="lb"><div id="lbar"></div></div>
-    <button id="bEnter"><span>Entrar a la sala</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button id="bEnter" class="ticket" aria-label="Cortar la entrada y entrar a la sala">
+      <span class="t-main">
+        <span class="t-top"><b>CINE TEATRO COLÓN</b><em>ADMITE UNO</em></span>
+        <span class="t-film" id="tFilm">Avengers: Doomsday</span>
+        <span class="t-row"><span><small>Sala</small>Nueva</span><span><small>Fecha</small><i id="tDate">—</i></span><span><small>Butaca</small>A elección</span></span>
+        <span class="t-cta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Toque para cortar la entrada y pasar</span>
+        <span class="shine"></span>
+      </span>
+      <span class="t-stub"><span class="t-num" id="tNum">Nº 000000</span><span class="t-adm">GENERAL</span></span>
+    </button>
     <p class="snd">Se recomienda activar el sonido: una voz lo guía durante el recorrido.</p>
   </div>
 </div>
