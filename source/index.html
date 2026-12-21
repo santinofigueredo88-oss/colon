@@ -33,7 +33,9 @@
   .logo svg { width:100%; height:100%; }
   .brand-t b { display:block; font-size:15px; font-weight:850; letter-spacing:.02em; text-transform:uppercase; }
   .brand-t small { display:block; font-size:11px; color:var(--muted); font-weight:550; }
-  #bSound { margin-left:auto; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; }
+  #bSound, #bVoice { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; }
+  #bVoice { margin-left:auto; }
+  #bVoice.off .wave { display:none; } #bVoice:not(.off) .mute { display:none; } #bVoice.off, #bSound.off { color:var(--muted); }
   #bSound.off .wave { display:none; } #bSound:not(.off) .mute { display:none; }
 
   .movie { margin-top:16px; display:flex; flex-direction:column; gap:10px; }
@@ -46,19 +48,20 @@
   .slot:hover { background:rgba(225,29,46,.18); border-color:rgba(225,29,46,.7); } .slot:active { transform:scale(.97); }
 
   /* ---------- dock inferior ---------- */
-  #dock { position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 26px); max-width:520px; margin:0 auto; border-radius:22px; padding:10px; display:flex; gap:8px; transition:transform .5s var(--ease), opacity .4s; }
+  #dock { position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 26px); max-width:520px; margin:0 auto; border-radius:22px; padding:10px; display:flex; flex-wrap:wrap; gap:8px; transition:transform .5s var(--ease), opacity .4s; }
   .chip { display:flex; align-items:center; justify-content:center; gap:7px; padding:13px 12px; border-radius:14px; font-weight:700; font-size:13.5px; background:rgba(255,255,255,.07); border:1px solid transparent; transition:background .25s, border-color .25s, transform .15s; white-space:nowrap; }
   .chip:active, .big:active { transform:scale(.97); }
+  #dock .chip { flex:1; } #dock .cta { flex:1 1 100%; }
   .chip.on { background:rgba(242,196,109,.14); border-color:rgba(242,196,109,.6); color:var(--gold); }
   .cta { flex:1; white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 14px; border-radius:14px; font-weight:800; font-size:14px; background:var(--red); box-shadow:0 10px 24px rgba(0,0,0,.45); transition:transform .15s, background .25s; }
   .cta:hover { background:#f0283a; }
   body[data-mode="seat"] #dock, body[data-mode="flying"] #dock, body[data-mode="intro"] #dock, body.has-sel #dock { transform:translateY(170%); opacity:0; pointer-events:none; }
 
-  #hint { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 104px); transform:translateX(-50%); padding:9px 15px; border-radius:999px; font-size:12.5px; font-weight:600;
+  #hint { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 160px); transform:translateX(-50%); padding:9px 15px; border-radius:999px; font-size:12.5px; font-weight:600;
     opacity:0; transition:opacity .5s; pointer-events:none; white-space:nowrap; display:flex; gap:8px; align-items:center; }
   #hint.show { opacity:1; animation:breath 2.8s ease-in-out infinite; }
   @keyframes breath { 50% { opacity:.55; } }
-  #legendHeat { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 146px); transform:translateX(-50%); display:flex; align-items:center; gap:10px; font-size:11px; font-weight:650; color:var(--muted); padding:8px 14px; border-radius:999px; opacity:0; transition:opacity .4s; pointer-events:none; }
+  #legendHeat { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 202px); transform:translateX(-50%); display:flex; align-items:center; gap:10px; font-size:11px; font-weight:650; color:var(--muted); padding:8px 14px; border-radius:999px; opacity:0; transition:opacity .4s; pointer-events:none; }
   #legendHeat.show { opacity:1; }
   #legendHeat i { width:110px; height:7px; border-radius:4px; background:linear-gradient(90deg, hsl(0,85%,12%), hsl(25,85%,30%), hsl(47,85%,48%)); }
 
@@ -97,11 +100,6 @@
     transform:translateY(150%); opacity:0; transition:transform .55s var(--ease), opacity .4s; pointer-events:none; z-index:2; }
   body[data-mode="seat"] #viewTop { opacity:1; transform:translate(-50%,0); }
   body[data-mode="seat"] #seatUI { transform:none; opacity:1; pointer-events:auto; }
-  .pad { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:5px; padding:7px; border-radius:20px; }
-  .pad button { border-radius:12px; background:rgba(255,255,255,.08); display:grid; place-items:center; transition:background .2s, transform .12s; }
-  .pad button:active { transform:scale(.92); background:rgba(225,29,46,.35); }
-  .pad [data-move="0,-1"] { grid-column:2; grid-row:1; } .pad [data-move="-1,0"] { grid-column:1; grid-row:2; } .pad [data-move="0,1"] { grid-column:2; grid-row:2; } .pad [data-move="1,0"] { grid-column:3; grid-row:2; }
-  .pad .lbl { grid-column:1; grid-row:1; font-size:11px; letter-spacing:0; line-height:1.1; color:var(--faint); font-weight:750; letter-spacing:.08em; text-transform:uppercase; display:grid; place-items:center; text-align:center; }
   .side { display:flex; flex-direction:column; gap:7px; padding:7px; border-radius:20px; min-width:0; flex:1; max-width:260px; }
   .side .row2 { display:flex; gap:7px; }
   .side .chip { flex:1; padding:11px 8px; font-size:12.5px; }
@@ -119,25 +117,56 @@
   .bars:before { top:0; } .bars:after { bottom:0; }
   body[data-mode="intro"] .bars:before, body[data-mode="intro"] .bars:after, body[data-mode="flying"] .bars:before, body[data-mode="flying"] .bars:after { height:7vh; }
 
+  #cap { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 210px); transform:translate(-50%,8px); width:min(560px, calc(100% - 32px)); text-align:center; font-size:15px; font-weight:600; line-height:1.35; color:#fff;
+    text-shadow:0 1px 2px #000, 0 0 12px rgba(0,0,0,.9); opacity:0; transition:opacity .4s, transform .4s var(--ease); pointer-events:none; z-index:7; }
+  #cap.show { opacity:1; transform:translate(-50%,0); }
+  body.has-sel #cap { bottom:calc(env(safe-area-inset-bottom) + 300px); }
+  body[data-mode="seat"] #cap { bottom:calc(env(safe-area-inset-bottom) + 190px); }
   #toast { position:fixed; top:calc(env(safe-area-inset-top) + 18px); left:50%; transform:translate(-50%,-20px); padding:11px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; transition:.35s var(--ease); pointer-events:none; z-index:9; white-space:nowrap; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
   #disc { position:fixed; bottom:calc(env(safe-area-inset-bottom) + 6px); left:0; right:0; text-align:center; font-size:10px; color:var(--faint); pointer-events:none; padding:0 12px; transition:opacity .4s; }
   body[data-mode="seat"] #disc, body.has-sel #disc { opacity:0; }
 
-  /* ---------- carga ---------- */
-  #loader { position:fixed; inset:0; z-index:20; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
-  #loader .logo { width:92px; height:92px; animation:pulse 2s ease-in-out infinite; }
-  @keyframes pulse { 50% { transform:scale(1.04); } }
-  #loader p { margin:0; color:var(--muted); font-size:11px; letter-spacing:.32em; text-transform:uppercase; font-weight:650; }
-  .lb { width:150px; height:2px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; }
+  /* ---------- bienvenida ---------- */
+  #loader { position:fixed; inset:0; z-index:20; background:#000; display:flex; align-items:flex-end; padding:0 24px calc(env(safe-area-inset-bottom) + 40px); overflow:hidden; }
+  #loader .spot { position:absolute; inset:-20%; background:radial-gradient(ellipse 60% 45% at 50% 30%, rgba(225,29,46,.22), rgba(0,0,0,0) 70%); animation:sway 9s ease-in-out infinite alternate; }
+  @keyframes sway { to { transform:translate(4%,3%) scale(1.06); } }
+  .intro-c { position:relative; width:100%; max-width:460px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  #loader .logo { width:min(76px, 11vh); height:min(76px, 11vh); }
+  #loader .k { margin:6px 0 0; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-weight:750; }
+  #loader h1 { margin:0; font-size:min(11vw, 8.5vh, 64px); line-height:.92; font-weight:900; letter-spacing:-.045em; text-transform:uppercase; }
+  #loader .sub { margin:0; color:var(--muted); font-size:15px; max-width:34ch; }
+  .lb { height:2px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden; margin-top:6px; transition:opacity .4s; }
   #lbar { height:100%; background:var(--red); transform-origin:left; transform:scaleX(.08); transition:transform .5s; }
+  #bEnter { margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 22px; border-radius:18px; background:var(--red); font-size:17px; font-weight:850; letter-spacing:-.01em;
+    opacity:.35; pointer-events:none; transform:translateY(6px); transition:opacity .5s, transform .5s var(--ease), background .25s; }
+  #bEnter .ic { width:22px; height:22px; transition:transform .3s var(--ease); }
+  #bEnter:hover { background:#f0283a; } #bEnter:hover .ic { transform:translateX(4px); } #bEnter:active { transform:scale(.98); }
+  #loader.ready #bEnter { opacity:1; pointer-events:auto; transform:none; } #loader.ready .lb { opacity:0; }
+  #loader .snd { margin:0; font-size:12px; color:var(--faint); text-align:center; }
+  #loader .intro-c > * { animation:rise .9s var(--ease) both; } #loader .intro-c > :nth-child(2) { animation-delay:.08s; } #loader .intro-c > :nth-child(3) { animation-delay:.16s; } #loader .intro-c > :nth-child(4) { animation-delay:.24s; }
+  @keyframes rise { from { opacity:0; transform:translateY(16px); } }
+  @media (min-width:900px) { #loader { align-items:center; padding-left:8vw; } .intro-c { margin:0; } }
+  #skip { position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 9vh); z-index:6; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:750; opacity:0; pointer-events:none; transition:opacity .5s; }
+  #skip.show { opacity:1; pointer-events:auto; }
 
-  @media (max-width:420px) { .chip, .cta { font-size:13px; padding:12px 10px; } #hint { bottom:calc(env(safe-area-inset-bottom) + 112px); font-size:12px; } .movie { margin-top:12px; gap:8px; } .slot { padding:7px 11px; } .slot b { font-size:15px; } }
+  /* ---------- mini plano ---------- */
+  .plan { padding:8px 8px 7px; border-radius:20px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .plan canvas { display:block; cursor:pointer; touch-action:manipulation; }
+  .plan span { font-size:11px; color:var(--muted); font-weight:600; }
+  @media (max-width:560px) {
+    #seatUI { flex-direction:column; align-items:stretch; gap:6px; }
+    .plan { flex-direction:row; justify-content:center; gap:10px; padding:7px 10px; }
+    .plan span { max-width:9ch; font-size:11px; line-height:1.25; }
+    .side { max-width:none; }
+    body[data-mode="seat"] #cap { bottom:calc(env(safe-area-inset-bottom) + 290px); }
+  }
+  @media (max-width:420px) { .chip, .cta { font-size:13px; padding:12px 10px; } #hint { bottom:calc(env(safe-area-inset-bottom) + 160px); font-size:12px; } .movie { margin-top:12px; gap:8px; } .slot { padding:7px 11px; } .slot b { font-size:15px; } }
   @media (min-width:900px) {
     header { padding-left:32px; padding-right:32px; max-width:620px; background:none; }
     #dock, #sheet { left:auto; right:28px; margin:0; width:440px; }
     #hint, #legendHeat { left:auto; right:28px; transform:none; }
-    #hint { bottom:110px; } #legendHeat { bottom:152px; }
+    #hint { bottom:166px; } #legendHeat { bottom:208px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition-duration:.01s !important; } }
 </style>
@@ -150,6 +179,7 @@
   <div class="brand">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="11" letter-spacing=".6" fill="#fff">CINE TEATRO</text><text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="25" letter-spacing="-.5" fill="#fff">COLÓN</text></svg></div>
     <div class="brand-t"><b>Cine Teatro Colón</b><small>Baradero · Sala nueva</small></div>
+    <button id="bVoice" class="glass" aria-label="Voz guía" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path class="wave" d="M9 10.5h6"/><path class="mute" d="M4 4l16 16"/></svg></button>
     <button id="bSound" class="glass" aria-label="Sonido"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 5 6m0-6-5 6"/></svg></button>
   </div>
   <div class="movie">
@@ -161,22 +191,24 @@
 </header>
 
 <div id="viewTop" class="glass"><div id="vInfo"></div><div id="vStars" class="stars"></div></div>
-<div id="drag"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 30V14a3 3 0 0 1 6 0v10l7 1.5a4 4 0 0 1 3 4.6L35 38H22l-6-7a3 3 0 0 1 4-4z"/><path d="M8 10h8M8 10l3-3M8 10l3 3M40 10h-8m8 0-3-3m3 3-3 3"/></svg>Arrastrá para mirar alrededor</div>
-<div id="hint" class="glass"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11V5a2 2 0 0 1 4 0v6l4.5 1a3 3 0 0 1 2.3 3.4L19 20H10l-4-5a2 2 0 0 1 3-2.6z"/></svg>Tocá cualquier butaca para ver la pantalla desde ahí</div>
-<div id="legendHeat" class="glass">Peor vista <i></i> Mejor vista</div>
+<div id="drag"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 30V14a3 3 0 0 1 6 0v10l7 1.5a4 4 0 0 1 3 4.6L35 38H22l-6-7a3 3 0 0 1 4-4z"/><path d="M8 10h8M8 10l3-3M8 10l3 3M40 10h-8m8 0-3-3m3 3-3 3"/></svg>Arrastre para mirar alrededor</div>
+<div id="hint" class="glass"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 11V5a2 2 0 0 1 4 0v6l4.5 1a3 3 0 0 1 2.3 3.4L19 20H10l-4-5a2 2 0 0 1 3-2.6z"/></svg>Toque una butaca para ver la pantalla desde ese lugar</div>
+<div id="legendHeat" class="glass">Menos vista <i></i> Mejor vista</div>
 <div id="tip" class="glass"></div>
 <div id="toast" class="glass"></div>
+<div id="cap" aria-live="polite"></div>
 
 <div id="dock" class="glass">
   <button id="bBest" class="chip"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Mejor vista</button>
+  <button id="bDato" class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Dato</button>
   <button id="bHeat" class="chip" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg>Mapa</button>
-  <a id="bTickets" class="cta">Sacar entrada<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+  <a id="bTickets" class="cta">Comprar entradas<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
 </div>
 
 <div id="sheet" role="dialog" aria-label="Butaca elegida">
   <div class="sh-top">
     <div>
-      <div class="kick">Tu lugar</div>
+      <div class="kick">Butaca elegida</div>
       <div id="sSeat"></div>
       <div><span id="sStars" class="stars"></span> <span id="sLabel"></span></div>
     </div>
@@ -188,35 +220,45 @@
     <div><small>Pantalla</small><b id="sFov"></b></div>
     <div><small>Mirada</small><b id="sEye"></b></div>
   </div>
-  <p class="note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Entrada general: la butaca la elegís al llegar a la sala.</p>
+  <p class="note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>Entrada general: la butaca se elige al llegar a la sala.</p>
   <div class="btns">
-    <button id="bView" class="big ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver desde acá</button>
-    <a id="bTickets2" class="big red">Sacar entrada<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <button id="bView" class="big ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver desde aquí</button>
+    <a id="bTickets2" class="big red">Comprar entradas<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
   </div>
 </div>
 
 <div id="seatUI">
-  <div class="pad glass">
-    <span class="lbl">Mover</span>
-    <button data-move="0,-1" aria-label="Fila de adelante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button>
-    <button data-move="-1,0" aria-label="Butaca de la izquierda"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
-    <button data-move="0,1" aria-label="Fila de atrás"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button data-move="1,0" aria-label="Butaca de la derecha"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="plan glass">
+    <canvas id="plan" aria-label="Plano de la sala: toque una butaca para ir a ese lugar"></canvas>
+    <span>Toque el plano para cambiar de butaca</span>
   </div>
   <div class="side glass">
     <div class="row2">
       <button id="bRecl" class="chip">Reclinar</button>
+      <button id="bDato2" class="chip">Dato</button>
       <button id="bLights" class="chip">Función</button>
     </div>
     <div class="row2">
-      <button id="bBack" class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Sala</button>
+      <button id="bBack" class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Volver</button>
       <a id="bTickets3" class="cta">Entradas<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     </div>
   </div>
 </div>
 <div id="disc">Concepto de diseño · no oficial · Las entradas se compran en cinecolon.com.ar</div>
 
-<div id="loader"><div class="logo" role="img" aria-label="Cine Teatro Colón"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="11" letter-spacing=".6" fill="#fff">CINE TEATRO</text><text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="25" letter-spacing="-.5" fill="#fff">COLÓN</text></svg></div><p>Encendiendo el proyector</p><div class="lb"><div id="lbar"></div></div></div>
+<div id="loader">
+  <div class="spot"></div>
+  <div class="intro-c">
+    <div class="logo" role="img" aria-label="Cine Teatro Colón"><svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="11" letter-spacing=".6" fill="#fff">CINE TEATRO</text><text x="50" y="68" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="25" letter-spacing="-.5" fill="#fff">COLÓN</text></svg></div>
+    <p class="k">Baradero · Sala nueva</p>
+    <h1>Bienvenidos<br>a la sala<br>nueva.</h1>
+    <p class="sub">Recorra la sala en 3D, elija una butaca y vea la pantalla desde ese lugar.</p>
+    <div class="lb"><div id="lbar"></div></div>
+    <button id="bEnter"><span>Entrar a la sala</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="snd">Se recomienda activar el sonido: una voz lo guía durante el recorrido.</p>
+  </div>
+</div>
+<button id="skip" class="glass">Omitir ›</button>
 <script>/*BUNDLE*/</script>
 </body>
 </html>

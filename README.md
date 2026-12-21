@@ -28,3 +28,7 @@ node build.mjs   # genera ../index.html
   [N8AO](https://github.com/N8python/n8ao), [GSAP](https://gsap.com/).
 - Fuente Inter (Google Fonts, licencia OFL).
 - La imagen de la pantalla se dibuja con código (no usa imágenes de películas).
+
+## Voz guía
+
+Las frases están grabadas en `voz/` (voz neuronal es-US-AlonsoNeural, generadas con edge-tts). Si se cambia un texto en `main.js`, hay que volver a grabar ese mp3.
